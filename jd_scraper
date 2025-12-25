@@ -1,0 +1,241 @@
+import requests
+import re
+import time
+import random
+from openpyxl import Workbook
+
+# 从Excel文件读取链接
+def read_urls_from_excel(file_path):
+    """
+    从Excel文件的第一列读取所有商品链接
+    """
+    from openpyxl import load_workbook
+    urls = []
+    
+    try:
+        # 加载Excel文件
+        wb = load_workbook(file_path)
+        ws = wb.active
+        
+        # 读取第一列的所有非空值
+        for row in ws.iter_rows(min_row=1, max_col=1):
+            cell_value = row[0].value
+            if cell_value and isinstance(cell_value, str) and "jd.com" in cell_value:
+                urls.append(cell_value)
+        
+        print(f"从Excel文件中读取到 {len(urls)} 个商品链接")
+        return urls
+        
+    except Exception as e:
+        print(f"读取Excel文件时发生错误：{e}")
+        return []
+
+# Excel文件路径
+excel_file_path = "JD_SKU.xlsx"
+# 从Excel文件读取链接
+test_urls = read_urls_from_excel(excel_file_path)
+
+# 用户提供的cookie
+user_cookie = "shshshfpa=e401da22-36ae-e995-4298-afc8b2317887-1736092471; shshshfpx=e401da22-36ae-e995-4298-afc8b2317887-1736092471; jcap_dvzw_fp=ljDsvLcDDgZ6-zpNNFo3yI3pIIQBgLsVcvriOMgr07QyUE0A2WUWm3QVPhjXBLLWypTU9GX3YJL2zg54M4rGyA==; __jdu=17265843188581817874714; pinId=nN18FYD_N_pvpy936LSEFQ; pin=jd_HxAlvJzhnudb; unick=Gen_0land; _tp=7zebFIZRkdMe%2FOVMATc75w%3D%3D; _pst=jd_HxAlvJzhnudb; unpl=V2_ZzNsbRVVRxAgDU9VLEpeBmQEEVheFi0SfQ9BVUsaXQZjHxJeXldGBHUITVd7El8HVwMiXkNVRRZ2C0JWfClda2ALFVpDZ3MVdzhHZHsfXwJjChdfQl5KEXwIT1R9EFoAYQMXbRVVRxAgDU9VLEpeBmQEEVhyUEQUfA%3D%3D; ipLoc-djd=19-1601-50258-129167; mt_xid=V2_52007VwMUUVpcW18dSRBVAW4DG1JbUVRfGUkcbFZnBBVXCgxVRkxBG10ZYgQXW0FRBlwbVRtUAzcAElZfX1tSHHkaXQZjHxJRQVtXSxxJElgFbAcSYl9oUmoWSh5YDGMGG1BdX1ZTHE8RWQJgMxdTVF4%3D; wlfstk_smdl=9go6tlwa91iovruc5hb3z7qbwd7dykh8; 3AB9D23F7A4B3C9B=7CIBUGAEPUEVE4F2KABJEHNQVHR2R6HZDQ6NFQFBX5C56P7Z4GXNDVAQGFLUMWNRVN4JBR6UPMOOFNIPWUV3BVPGFM; __jdv=76161171|lianmeng__10__ntp.msn.cn|t_2030767747_|tuiguang|a4a2eb8688544659af30bd372fec0b43|1766584464624; TrackID=1za-NUzbVqFD9gIVqE7fwx3F1uA7jMCosE5ayM0WCpiqkEAxdWJcueOs28eKGh0DOlHrYeeqfzCQsI-EFRtzmCG43KK2j-YG29peOKm4e5d3kNaStQphCskAU5GSjFHPE; thor=410958788AABAAEDE35D1CAA2349079C3707A3F512E84B4981F91C445F0213E3F71EB197BC630DD5E272C7E6059642E9050FC506D6190BEE2F2A8054C435A8FDA0D278F214C32F1ABF5DA4426E201A29ABB94E9BFAB2CA96F38D4C3E5C508BBA501C1E069F7DCF8EEE42636AF078EFEC4EA5C98241CB4C7E9317AF313715976671AFC16968634F6BF8FF1B0BAB059943437918DA3E785C201AEC11B0144970C4; flash=3_GHdH4Y5I-2izXnpGxvtapdE-aNtlD4RhzOGU7wedr8wfZJTbyz_Cl8e03A06S48aOv7c4XNg81gNkGxWHdT5lU5D_H71jhm2Y8_U3xm8NRq0BXJLecI4UZmS-nZfbsFMrkpinA40wlvCq_yxJ-MlZXU1WIWsCWq86nVQ9L-SjtI_Z0UwXgMW; light_key=AASBKE7rOxgWQziEhC_QY6yazrktdoTuvjfJGFzcoyUOTQwYYQJ8NV-Tl80OLSCNuZbgfNsE; ceshi3.com=000; token=4e256a441aebd60da9c5845fe4d32ef2,3,981435; __jda=181111935.17265843188581817874714.1726584319.1765716960.1766584289.17; __jdc=181111935; __jdb=181111935.8.17265843188581817874714|17.1766584289; jsavif=1; shshshfpb=BApXWx9esU_5A93QyxOkHIfBRxr8J98ldBnRII15g9xJ1PdZfQq7Osxb9pjHyPZN3cUgmyKnnsawwcOs3vald5I8tNFDlqmJU8yc; cn=5; 3AB9D23F7A4B3CSS=jdd037CIBUGAEPUEVE4F2KABJEHNQVHR2R6HZDQ6NFQFBX5C56P7Z4GXNDVAQGFLUMWNRVN4JBR6UPMOOFNIPWUV3BVPGFMAAAAM3KCSEGGQAAAAADKCPDEV7S5X4MQX; _gia_d=1; sdtoken=AAbEsBpEIOVjqTAKCQtvQu17PIotvaUI_zgSx0QRDIKQ4bPpfoMQt1g69e6XC6mfyohBiHGsvIw0wFicKaGKCWmySXTbe6gzbNgRiasOQI0DqaEU4RROloNqRNXL7EustYuH-GJvefij5AiCG6e9R-ZvZ0DY4yd_UmodDnompCJ2PO4WHUGWq-xjmhPhYpQiofJCtHmqANM6wg"
+
+# 随机User-Agent池
+user_agents = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Firefox/121.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edge/120.0.0.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_2) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15"
+]
+
+# 从URL中提取商品ID
+def extract_sku_id(url):
+    match = re.search(r'item.jd.com/(\d+)\.html', url)
+    if match:
+        return match.group(1)
+    return None
+
+# 获取页面内容
+def get_page_content(url):
+    headers = {
+        "User-Agent": random.choice(user_agents),
+        "Referer": "https://www.jd.com/",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Cache-Control": "max-age=0",
+        "Connection": "keep-alive",
+        "Cookie": user_cookie
+    }
+    
+    try:
+        # 添加随机延迟，避免过快访问
+        time.sleep(random.uniform(2, 5))
+        
+        # 创建会话
+        session = requests.Session()
+        
+        # 获取页面内容
+        response = session.get(url, headers=headers, timeout=20)
+        response.encoding = "utf-8"
+        
+        return response.text
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"HTTP错误：{e.response.status_code} - {e.response.reason}")
+        return None
+    except requests.exceptions.Timeout as e:
+        print(f"请求超时：{e}")
+        return None
+    except requests.exceptions.ConnectionError as e:
+        print(f"网络错误：{e}")
+        return None
+    except Exception as e:
+        print(f"获取页面内容时发生错误：{e}")
+        return None
+
+# 分析SKU类型
+def analyze_sku_type(color_size_content):
+    # 尝试提取所有属性名称
+    attributes = set()
+    
+    # 查找所有键名（属性名）
+    keys = re.findall(r'"([^"]+)":', color_size_content)
+    
+    # 过滤掉特殊键名
+    for key in keys:
+        if key not in ['skuId', 'spuId', 'wareStatus', 'weight', 'id']:
+            attributes.add(key)
+    
+    # 判断类型
+    num_attributes = len(attributes)
+    if num_attributes >= 2:
+        return "二维绑定"
+    elif num_attributes == 1:
+        return "一维绑定"
+    else:
+        return "无关联"
+
+# 提取关联SKU
+def get_related_skus(sku_id):
+    item_url = f"https://item.jd.com/{sku_id}.html"
+    
+    # 获取页面内容
+    html_content = get_page_content(item_url)
+    
+    if not html_content:
+        return [item_url], "获取到空白网页"
+    
+    # 不保存页面内容到文件，节省空间
+    
+    related_skus = []
+    sku_type = "无关联"
+    
+    # 检查页面是否被重定向到首页或登录页
+    if '京东(JD.COM)-正品低价' in html_content and '欢迎登录' not in html_content:
+        print(f"警告：页面可能被重定向到首页，请检查反爬策略")
+    elif '欢迎登录' in html_content:
+        print(f"警告：页面需要登录，请检查Cookie是否有效")
+    
+    # 重点提取colorSize数组中的SKU（根据用户提供的信息）
+    # 匹配colorSize数组的正则表达式
+    color_size_pattern = re.compile(r'colorSize:\s*\[(.*?)\]', re.DOTALL)
+    color_size_match = color_size_pattern.search(html_content)
+    
+    if color_size_match:
+        color_size_content = color_size_match.group(1)
+        
+        # 分析SKU类型
+        sku_type = analyze_sku_type(color_size_content)
+        
+        # 提取所有skuId，使用更灵活的正则表达式处理各种空格和换行符
+        sku_ids = re.findall(r'skuId[^0-9]+(\d+)', color_size_content)
+        
+        for s_id in sku_ids:
+            if s_id:
+                sku_url = f"https://item.jd.com/{s_id}.html"
+                related_skus.append(sku_url)
+    
+    # 去重
+    related_skus = list(set(related_skus))
+    
+    # 如果没有找到任何关联商品，添加当前商品本身
+    if not related_skus:
+        related_skus.append(item_url)
+    
+    return related_skus, sku_type
+
+# 将结果保存为XLSX文件
+def save_to_xlsx(data, file_path):
+    try:
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "京东关联商品"
+        
+        # 设置表头
+        ws.append(["原始链接", "关联商品链接"])
+        
+        # 写入数据
+        for original_url, related_urls in data.items():
+            for url in related_urls:
+                ws.append([original_url, url])
+        
+        # 保存文件
+        wb.save(file_path)
+        print(f"数据已成功保存到 {file_path}")
+        
+    except Exception as e:
+        print(f"保存XLSX文件时发生错误：{e}")
+
+# 主函数
+def main():
+    # 要保存的文件路径
+    import os
+    output_dir = r"D:\Trae CN\Trae_work\Result"
+    # 确保目录存在
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+    output_file = os.path.join(output_dir, "jd_related_skus.xlsx")
+    
+    # 结果数据
+    results = {}
+    
+    # 总链接数
+    total_urls = len(test_urls)
+    
+    for index, url in enumerate(test_urls, 1):
+        print(f"\n========= 进度：{index}/{total_urls} =========")
+        print(f"开始处理链接：{url}")
+        
+        # 提取商品ID
+        sku_id = extract_sku_id(url)
+        if not sku_id:
+            print(f"无法从链接 {url} 中提取商品ID")
+            continue
+        
+        print(f"提取到商品ID：{sku_id}")
+        
+        # 获取关联商品
+        related_skus, sku_type = get_related_skus(sku_id)
+        
+        print(f"商品类型：{sku_type}")
+        print(f"找到 {len(related_skus)} 个关联商品：")
+        for idx, sku_url in enumerate(related_skus, 1):
+            print(f"{idx}. {sku_url}")
+        
+        # 存储结果
+        results[url] = related_skus
+        
+        # 处理完一个链接后，添加额外延迟
+        time.sleep(random.uniform(3, 7))
+    
+    # 保存到XLSX文件
+    save_to_xlsx(results, output_file)
+    
+    print("\n=========================================")
+    print("🎉 采集成功，采集已结束！")
+    print(f"📊 共处理 {total_urls} 条商品链接")
+    print(f"📁 结果已保存至：{output_file}")
+    print("=========================================")
+
+# 运行主函数
+if __name__ == "__main__":
+    main()
